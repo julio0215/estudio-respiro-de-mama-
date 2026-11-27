@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Estudio El Respiro de Mamá — Edición y Mezcla de Podcast</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Serif) & Inter (Clean UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            ivory: '#FFFFFF',
+            sand: '#F2ECE4',
+            sandBorder: '#E5DDD3',
+            terracotta: {
+              DEFAULT: '#C96A4A',
+              dark: '#A85235',
+              soft: '#F9ECE7',
+            },
+            sage: {
+              DEFAULT: '#5E7D6B',
+              dark: '#476152',
+              soft: '#EAF0EC',
+            },
+            amberWarm: {
+              DEFAULT: '#D97706',
+              soft: '#FEF3C7',
+            },
+            slateWarm: {
+              DEFAULT: '#4A6B82',
+              soft: '#EBF1F5',
+            },
+            charcoal: '#24211E',
+            warmGray: '#6E675F',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            editorial: '0 4px 20px -2px rgba(36, 33, 30, 0.06)',
+            floating: '0 10px 30px -5px rgba(36, 33, 30, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FAF7F2;
+      color: #24211E;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Sliders táctiles amigables con dedo y S Pen */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E5DDD3;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #C96A4A;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(36, 33, 30, 0.25);
+      margin-top: -7px;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+
+    .slider-sage::-webkit-slider-thumb { background: #5E7D6B !important; }
+    .slider-amber::-webkit-slider-thumb { background: #D97706 !important; }
+    .slider-slate::-webkit-slider-thumb { background: #4A6B82 !important; }
+
+    /* Canvas táctil sin scroll accidental */
+    #timelineCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2ECE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D0C5B8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta-soft selection:text-terracotta-dark">
+
+  <!-- Toast / Notificaciones Flotantes (Reemplazo seguro de alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ENCABEZADO MAESTRO DEL ESTUDIO -->
+  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-sandBorder shadow-editorial">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Identidad Editorial -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-terracotta-soft border border-terracotta/25 flex items-center justify-center text-terracotta shrink-0">
+          <i data-lucide="sliders" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-charcoal leading-tight">
+              Estudio El Respiro de Mamá
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-soft text-sage-dark border border-sage/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span>
+              100% Offline • Listo para Tab S10 FE
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-warmGray mt-0.5">
+            Edición Multipista, Nivelación de Voces y Masterización (.WAV)
+          </p>
+        </div>
+      </div>
+
+      <!-- Transporte y Reloj Maestro -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 bg-sand/70 p-2 rounded-2xl border border-sandBorder">
+        <!-- Reloj Digital -->
+        <div class="px-3.5 py-1.5 bg-ivory rounded-xl border border-sandBorder flex items-baseline gap-1.5 font-mono">
+          <span id="masterClock" class="text-lg sm:text-xl font-bold text-charcoal tracking-tight">00:00.0</span>
+          <span class="text-xs text-warmGray">/</span>
+          <span id="totalDurationDisplay" class="text-xs sm:text-sm font-medium text-warmGray">00:00.0</span>
+        </div>
+
+        <!-- Botones de Transporte -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnStop" type="button" title="Detener y volver al inicio (00:00)"
+            class="p-3 rounded-xl bg-ivory hover:bg-sand text-charcoal border border-sandBorder transition active:scale-95">
+            <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+          </button>
+
+          <button id="btnPlayPause" type="button" title="Reproducir / Pausar todo (Barra espaciadora)"
+            class="px-4 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition active:scale-95">
+            <i id="playPauseIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span id="playPauseLabel">Reproducir</span>
+          </button>
+        </div>
+
+        <!-- Exportar WAV -->
+        <button id="btnExportWav" type="button"
+          class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition active:scale-95">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Exportar Episodio (.WAV)</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+    <!-- BARRA DE HERRAMIENTAS RÁPIDAS Y DEMO -->
+    <section class="bg-ivory rounded-2xl border border-sandBorder p-3.5 sm:p-4 shadow-editorial flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadDemo" type="button"
+          class="px-3.5 py-2 rounded-xl bg-sand hover:bg-sandBorder/60 text-charcoal text-xs sm:text-sm font-medium border border-sandBorder flex items-center gap-2 transition active:scale-95">
+          <i data-lucide="sparkles" class="w-4 h-4 text-terracotta"></i>
+          <span>Cargar Demo de Prueba</span>
+        </button>
+
+        <button id="btnAddMarker" type="button"
+          class="px-3.5 py-2 rounded-xl bg-ivory hover:bg-sand text-charcoal text-xs sm:text-sm font-medium border border-sandBorder flex items-center gap-2 transition active:scale-95">
+          <i data-lucide="bookmark-plus" class="w-4 h-4 text-sage"></i>
+          <span>Añadir Marcador Aquí</span>
+        </button>
+      </div>
+
+      <!-- Herramientas de Corte Rápido -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-sand/70 px-2.5 py-1.5 rounded-xl border border-sandBorder">
+          <label for="cutTrackSelect" class="text-xs font-medium text-warmGray">Carril:</label>
+          <select id="cutTrackSelect" class="bg-ivory text-xs font-semibold text-charcoal rounded-lg px-2 py-1 border border-sandBorder focus:outline-none">
+            <option value="0">1. Voz Principal (Itzel)</option>
+            <option value="1">2. Voz Co-host (Julio)</option>
+            <option value="2">3. Intro / Outro</option>
+            <option value="3">4. Música de Fondo</option>
+          </select>
+        </div>
+
+        <button id="btnCutAtPlayhead" type="button" title="Divide el bloque en el cabezal y elimina el tramo posterior o silencio seleccionado"
+          class="px-3.5 py-2 rounded-xl bg-terracotta-soft hover:bg-terracotta/20 text-terracotta-dark text-xs sm:text-sm font-semibold border border-terracotta/30 flex items-center gap-1.5 transition active:scale-95">
+          <i data-lucide="scissors" class="w-4 h-4"></i>
+          <span>Cortar en el cabezal</span>
+        </button>
+
+        <button id="btnUndoCut" type="button" disabled
+          class="px-3 py-2 rounded-xl bg-ivory disabled:opacity-40 hover:bg-sand text-charcoal text-xs sm:text-sm font-medium border border-sandBorder flex items-center gap-1.5 transition active:scale-95">
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+          <span>Deshacer corte</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- LÍNEA DE TIEMPO MULTIPISTA VISUAL (CANVAS TÁCTIL / S PEN) -->
+    <section class="bg-ivory rounded-3xl border border-sandBorder shadow-editorial overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 bg-sand/60 border-b border-sandBorder flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="activity" class="w-4 h-4 text-terracotta"></i>
+          <h2 class="text-base sm:text-lg font-semibold text-charcoal">Línea de Tiempo Multipista</h2>
+          <span class="hidden sm:inline text-xs text-warmGray">• Toca o desliza con tu dedo o S Pen para mover el cabezal</span>
+        </div>
+
+        <!-- Zoom Horizontal -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-warmGray font-medium">Zoom:</span>
+          <button id="btnZoomOut" type="button" class="p-1.5 rounded-lg bg-ivory border border-sandBorder hover:bg-sand text-charcoal">
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <span id="zoomLabel" class="text-xs font-mono font-semibold text-charcoal w-12 text-center">100%</span>
+          <button id="btnZoomIn" type="button" class="p-1.5 rounded-lg bg-ivory border border-sandBorder hover:bg-sand text-charcoal">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor del Canvas con Scroll Horizontal -->
+      <div id="timelineScrollWrapper" class="relative w-full overflow-x-auto bg-cream/60">
+        <canvas id="timelineCanvas" class="block h-[310px] sm:h-[340px]"></canvas>
+      </div>
+
+      <!-- Barra de Estado de Corte / Modo -->
+      <div id="cutHelperBar" class="px-4 py-2 bg-sand/40 border-t border-sandBorder flex flex-wrap items-center justify-between gap-2 text-xs text-warmGray">
+        <span>Tip táctil: Toca cualquier punto de las ondas para saltar al segundo exacto.</span>
+        <span id="playheadInfo" class="font-mono font-semibold text-charcoal">Cabezal: 00:00.00</span>
+      </div>
+    </section>
+
+    <!-- PANEL DE 4 CARRILES INDEPENDIENTES -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-semibold text-charcoal">Mezclador y Edición por Carril</h2>
+        <span class="text-xs text-warmGray">Formatos compatibles: WAV, MP3, M4A, OGG</span>
+      </div>
+
+      <div id="tracksContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Las tarjetas de los 4 carriles se renderizan dinámicamente desde JS -->
+      </div>
+    </section>
+
+    <!-- MARCADORES DE EDICIÓN Y CADENA DE MASTERIZACIÓN -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Marcadores de Edición (5 columnas) -->
+      <div class="lg:col-span-5 bg-ivory rounded-3xl border border-sandBorder p-4 sm:p-5 shadow-editorial flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bookmark" class="w-4 h-4 text-sage"></i>
+              <h3 class="text-base sm:text-lg font-semibold text-charcoal">Marcadores de Edición</h3>
+            </div>
+            <span id="markersCount" class="text-xs font-medium px-2 py-0.5 rounded-full bg-sand text-warmGray">0 notas</span>
+          </div>
+
+          <div class="flex gap-2 mb-3">
+            <input id="markerNoteInput" type="text" placeholder="Ej. Pausa larga, repetir frase, entra música..."
+              class="flex-1 px-3 py-2 rounded-xl bg-cream border border-sandBorder text-sm text-charcoal placeholder:text-warmGray/70 focus:outline-none focus:border-sage" />
+            <button id="btnSaveMarkerNote" type="button"
+              class="px-3.5 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs sm:text-sm font-semibold transition shrink-0">
+              Guardar
+            </button>
+          </div>
+
+          <ul id="markersList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+            <li class="text-xs text-warmGray italic py-4 text-center bg-cream/60 rounded-xl border border-dashed border-sandBorder">
+              Aún no hay marcadores. Mueve el cabezal y toca "Añadir Marcador Aquí".
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Masterización y Renderizado Final WAV (7 columnas) -->
+      <div class="lg:col-span-7 bg-ivory rounded-3xl border border-sandBorder p-4 sm:p-5 shadow-editorial space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wand-2" class="w-4 h-4 text-terracotta"></i>
+            <h3 class="text-base sm:text-lg font-semibold text-charcoal">Cadena de Masterización y Exportación</h3>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-terracotta-soft text-terracotta-dark font-semibold">
+            44.1 kHz • 16-bit PCM Estéreo
+          </span>
+        </div>
+
+        <!-- Opciones de Procesamiento Limpio -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream border border-sandBorder cursor-pointer">
+            <input id="chkHighPass" type="checkbox" checked class="mt-1 w-4 h-4 accent-[#C96A4A] rounded" />
+            <div>
+              <span class="block text-xs font-semibold text-charcoal">Filtro Paso-Alto (80 Hz)</span>
+              <span class="block text-[11px] text-warmGray mt-0.5">Limpia golpes de aire y vibración de mesa.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream border border-sandBorder cursor-pointer">
+            <input id="chkCompressor" type="checkbox" checked class="mt-1 w-4 h-4 accent-[#C96A4A] rounded" />
+            <div>
+              <span class="block text-xs font-semibold text-charcoal">Compresor de Voz</span>
+              <span class="block text-[11px] text-warmGray mt-0.5">Equilibra voces suaves y picos altos.</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cream border border-sandBorder cursor-pointer">
+            <input id="chkNormalize" type="checkbox" checked class="mt-1 w-4 h-4 accent-[#C96A4A] rounded" />
+            <div>
+              <span class="block text-xs font-semibold text-charcoal">Normalización Final</span>
+              <span class="block text-[11px] text-warmGray mt-0.5">Ajusta el volumen estándar de podcast.</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Barra de Progreso de Exportación -->
+        <div id="exportProgressBox" class="hidden p-3.5 rounded-2xl bg-sand/70 border border-sandBorder space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-charcoal">
+            <span id="exportStatusText">Renderizando mezcla estéreo...</span>
+            <span id="exportPercentText" class="font-mono">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-ivory rounded-full overflow-hidden border border-sandBorder">
+            <div id="exportProgressBar" class="h-full bg-terracotta transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Reproductor del Máster Exportado -->
+        <div id="masterResultBox" class="hidden p-4 rounded-2xl bg-sage-soft/70 border border-sage/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-sage-dark"></i>
+              <div>
+                <p class="text-sm font-bold text-charcoal">¡Máster listo para publicar!</p>
+                <p id="masterFileMeta" class="text-xs text-warmGray">El_Respiro_de_Mama_Episodio_Master.wav</p>
+              </div>
+            </div>
+            <a id="downloadMasterLink" download="El_Respiro_de_Mama_Episodio_Master.wav"
+              class="px-3.5 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Descargar de nuevo</span>
+            </a>
+          </div>
+          <audio id="masterAudioPlayer" controls class="w-full h-10 rounded-xl"></audio>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CORTE RÁPIDO EN EL CABEZAL -->
+  <div id="cutModal" class="fixed inset-0 z-50 hidden bg-charcoal/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-ivory rounded-3xl border border-sandBorder max-w-md w-full p-5 shadow-floating space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-terracotta-soft text-terracotta flex items-center justify-center">
+            <i data-lucide="scissors" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-charcoal">Cortar en el cabezal</h3>
+            <p id="cutModalSubtitle" class="text-xs text-warmGray">Carril seleccionado • Tiempo: 00:00.0</p>
+          </div>
+        </div>
+        <button id="btnCloseCutModal" type="button" class="p-2 rounded-xl hover:bg-sand text-warmGray">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-warmGray leading-relaxed">
+        Elige qué acción realizar exactamente en la posición actual del cabezal (<strong id="cutModalTimeBadge" class="text-charcoal font-mono">00:00.0</strong>):
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="btnCutRemoveSpan" type="button"
+          class="w-full p-3.5 rounded-2xl bg-terracotta-soft hover:bg-terracotta/20 border border-terracotta/30 text-left transition flex items-center justify-between">
+          <div>
+            <span class="block text-sm font-bold text-terracotta-dark">Eliminar tramo con error (2.0 seg)</span>
+            <span class="block text-xs text-warmGray mt-0.5">Borra desde el cabezal hasta +2.0s y junta el audio sin hueco.</span>
+          </div>
+          <i data-lucide="trash-2" class="w-4 h-4 text-terracotta shrink-0"></i>
+        </button>
+
+        <div class="p-3 rounded-2xl bg-cream border border-sandBorder space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-charcoal">
+            <span>Duración exacta a recortar desde el cabezal:</span>
+            <span id="customCutDurLabel" class="font-mono text-terracotta-dark">1.5 s</span>
+          </div>
+          <input id="customCutDurInput" type="range" min="0.2" max="15" step="0.1" value="1.5" class="w-full" />
+          <button id="btnCutCustomSpan" type="button"
+            class="w-full py-2 rounded-xl bg-charcoal hover:bg-charcoal/90 text-white text-xs font-semibold transition">
+            Recortar tramo seleccionado y unir
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnTrimBeforePlayhead" type="button"
+            class="p-2.5 rounded-xl bg-sand hover:bg-sandBorder/70 text-charcoal text-xs font-semibold border border-sandBorder transition">
+            Recortar todo lo anterior
+          </button>
+          <button id="btnTrimAfterPlayhead" type="button"
+            class="p-2.5 rounded-xl bg-sand hover:bg-sandBorder/70 text-charcoal text-xs font-semibold border border-sandBorder transition">
+            Recortar todo lo posterior
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA DE AUDIO MULTIPISTA, CANVAS Y MASTERIZACIÓN WAV -->
+  <script>
+    /**
+     * ============================================================================
+     * ESTUDIO EL RESPIRO DE MAMÁ — MOTOR DE AUDIO MULTIPISTA 100% OFFLINE
+     * ============================================================================
+     * Utiliza Web Audio API para reproducción en tiempo real con baja latencia
+     * y OfflineAudioContext para renderizado preciso y exportación WAV 16-bit PCM.
+     */
+
+    // Configuración inicial de los 4 carriles editoriales
+    const TRACK_CONFIGS = [
+      {
+        id: 0,
+        name: 'Voz Principal (Itzel / Mezcla)',
+        role: 'Voz principal o pista unida de Cabina',
+        color: '#C96A4A',
+        softBg: '#F9ECE7',
+        sliderClass: '',
+        isVoice: true,
+        isMusic: false,
+      },
+      {
+        id: 1,
+        name: 'Voz Co-host (Julio)',
+        role: 'Opcional si subes voces por separado',
+        color: '#5E7D6B',
+        softBg: '#EAF0EC',
+        sliderClass: 'slider-sage',
+        isVoice: true,
+        isMusic: false,
+      },
+      {
+        id: 2,
+        name: 'Intro / Outro y Cortinillas',
+        role: 'Entradas, transiciones y cierre',
+        color: '#D97706',
+        softBg: '#FEF3C7',
+        sliderClass: 'slider-amber',
+        isVoice: false,
+        isMusic: false,
+      },
+      {
+        id: 3,
+        name: 'Música de Fondo (Bed)',
+        role: 'Acompañamiento musical con Auto-Ducking',
+        color: '#4A6B82',
+        softBg: '#EBF1F5',
+        sliderClass: 'slider-slate',
+        isVoice: false,
+        isMusic: true,
+      }
+    ];
+
+    // Estado global del estudio
+    const state = {
+      audioCtx: null,
+      isPlaying: false,
+      playhead: 0,           // Segundos actuales en la línea de tiempo
+      playStartTime: 0,      // audioCtx.currentTime cuando inició reproducción
+      playStartOffset: 0,    // playhead cuando inició reproducción
+      activeNodes: [],       // Nodos activos durante reproducción
+      rafId: null,
+      pixelsPerSecond: 24,   // Nivel de zoom horizontal
+      undoStack: [],         // Historial para deshacer cortes
+      markers: [],           // Lista de marcadores { id, time, note }
+      duckingEnabled: true,
+      duckingLevel: 0.18,    // 18% de volumen cuando hay voz
+      tracks: TRACK_CONFIGS.map(cfg => ({
+        ...cfg,
+        buffer: null,        // AudioBuffer decodificado
+        peaks: null,         // Array normalizado para dibujar onda rápido
+        fileName: '',
+        offset: 0,           // Segundo en que inicia dentro del proyecto
+        trimStart: 0,        // Recorte inicial dentro del clip (seg)
+        trimEnd: 0,          // Recorte final dentro del clip (seg)
+        gain: 1.0,           // Volumen 0.0 a 1.5
+        fadeIn: 0.2,         // Fade In en segundos
+        fadeOut: 0.4,        // Fade Out en segundos
+        muted: false,
+        solo: false,
+      }))
+    };
+
+    // Referencias DOM principales
+    const canvas = document.getElementById('timelineCanvas');
+    const ctx = canvas.getContext('2d');
+    const timelineScrollWrapper = document.getElementById('timelineScrollWrapper');
+    const masterClockEl = document.getElementById('masterClock');
+    const totalDurationEl = document.getElementById('totalDurationDisplay');
+    const playheadInfoEl = document.getElementById('playheadInfo');
+    const tracksContainer = document.getElementById('tracksContainer');
+
+    /**
+     * Inicializa o reanuda AudioContext tras gesto del usuario
+     */
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    /**
+     * Formatea segundos a MM:SS.d o MM:SS.dd
+     */
+    function formatTime(sec, decimals = 1) {
+      const safe = Math.max(0, sec || 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      const wholeSecs = Math.floor(rem);
+      const frac = Math.floor((rem - wholeSecs) * Math.pow(10, decimals));
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(wholeSecs).padStart(2, '0');
+      const ff = String(frac).padStart(decimals, '0');
+      return `${mm}:${ss}.${ff}`;
+    }
+
+    /**
+     * Muestra notificación elegante en pantalla (sin alert)
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-charcoal text-ivory border-charcoal',
+        success: 'bg-sage-dark text-white border-sage',
+        warn: 'bg-terracotta-dark text-white border-terracotta'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-floating text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    /**
+     * Calcula la duración efectiva de un carril cargado
+     */
+    function getClipPlayableDuration(track) {
+      if (!track.buffer) return 0;
+      const raw = track.buffer.duration - track.trimStart - track.trimEnd;
+      return Math.max(0.05, raw);
+    }
+
+    /**
+     * Calcula la duración total del proyecto según todos los carriles
+     */
+    function getProjectDuration() {
+      let maxEnd = 0;
+      state.tracks.forEach(t => {
+        if (t.buffer) {
+          const end = t.offset + getClipPlayableDuration(t);
+          if (end > maxEnd) maxEnd = end;
+        }
+      });
+      return maxEnd;
+    }
+
+    /**
+     * Extrae picos de amplitud de un AudioBuffer para dibujar la forma de onda velozmente
+     */
+    function computeWaveformPeaks(audioBuffer, buckets = 1200) {
+      const channelData = audioBuffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(channelData.length / buckets));
+      const peaks = new Float32Array(buckets);
+      for (let i = 0; i < buckets; i++) {
+        let maxVal = 0;
+        const start = i * step;
+        const end = Math.min(channelData.length, start + step);
+        for (let j = start; j < end; j += 4) {
+          const abs = Math.abs(channelData[j]);
+          if (abs > maxVal) maxVal = abs;
+        }
+        peaks[i] = maxVal;
+      }
+      return peaks;
+    }
+
+    /**
+     * Carga y decodifica un archivo de audio subido a un carril específico
+     */
+    async function loadFileIntoTrack(trackId, file) {
+      if (!file) return;
+      try {
+        const ctxAudio = ensureAudioContext();
+        showToast(`Cargando "${file.name}"...`, 'info');
+        const arrayBuffer = await file.arrayBuffer();
+        const audioBuffer = await ctxAudio.decodeAudioData(arrayBuffer);
+
+        const track = state.tracks[trackId];
+        track.buffer = audioBuffer;
+        track.peaks = computeWaveformPeaks(audioBuffer, Math.min(3000, Math.max(600, Math.floor(audioBuffer.duration * 35))));
+        track.fileName = file.name;
+        track.trimStart = 0;
+        track.trimEnd = 0;
+
+        // Sugerencia inteligente de posición si es la primera vez que carga
+        if (trackId === 0 && state.tracks[2].buffer && track.offset === 0) {
+          // Si ya había intro en carril 3, colocar voz principal ligeramente solapada al final de la intro
+          const introDur = getClipPlayableDuration(state.tracks[2]);
+          if (introDur > 2) track.offset = Math.max(0, Number((introDur - 1.2).toFixed(1)));
+        }
+
+        updateProjectMetrics();
+        renderTrackCards();
+        drawTimeline();
+        showToast(`"${file.name}" listo en ${track.name}`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo leer este archivo de audio. Prueba con WAV, MP3 o M4A.', 'warn');
+      }
+    }
+
+    /**
+     * Actualiza etiquetas de duración total y cabezal
+     */
+    function updateProjectMetrics() {
+      const total = getProjectDuration();
+      totalDurationEl.textContent = formatTime(total, 1);
+      masterClockEl.textContent = formatTime(state.playhead, 1);
+      playheadInfoEl.textContent = `Cabezal: ${formatTime(state.playhead, 2)}`;
+    }
+
+    /**
+     * Determina si un carril debe sonar considerando Mute y Solo
+     */
+    function isTrackAudible(track) {
+      if (!track.buffer || track.muted) return false;
+      const anySolo = state.tracks.some(t => t.buffer && t.solo);
+      if (anySolo) return track.solo;
+      return true;
+    }
+
+    /**
+     * Construye los intervalos activos de voz [start, end] para Auto-Ducking de música
+     */
+    function getVoiceActiveIntervals() {
+      const intervals = [];
+      state.tracks.forEach(t => {
+        if (t.isVoice && isTrackAudible(t)) {
+          const start = t.offset;
+          const end = t.offset + getClipPlayableDuration(t);
+          if (end > start) intervals.push({ start, end });
+        }
+      });
+      // Ordenar y fusionar intervalos solapados
+      intervals.sort((a, b) => a.start - b.start);
+      const merged = [];
+      for (const cur of intervals) {
+        if (!merged.length || cur.start > merged[merged.length - 1].end + 0.3) {
+          merged.push({ ...cur });
+        } else {
+          merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, cur.end);
+        }
+      }
+      return merged;
+    }
+
+    /**
+     * Programa la reproducción multipista en un AudioContext (en vivo u Offline)
+     */
+    function scheduleTracksGraph(targetCtx, startAtCtxTime, projectStartOffset, totalRenderDur) {
+      const nodesToCleanup = [];
+      const voiceIntervals = getVoiceActiveIntervals();
+
+      // Nodo maestro de salida (con cadena de masterización opcional)
+      let masterInput = targetCtx.createGain();
+      masterInput.gain.value = 1.0;
+      let lastNode = masterInput;
+
+      const useHPF = document.getElementById('chkHighPass').checked;
+      const useComp = document.getElementById('chkCompressor').checked;
+
+      if (useHPF) {
+        const hpf = targetCtx.createBiquadFilter();
+        hpf.type = 'highpass';
+        hpf.frequency.value = 80;
+        hpf.Q.value = 0.7;
+        lastNode.connect(hpf);
+        lastNode = hpf;
+      }
+
+      if (useComp) {
+        const comp = targetCtx.createDynamicsCompressor();
+        comp.threshold.value = -18;
+        comp.knee.value = 12;
+        comp.ratio.value = 3.2;
+        comp.attack.value = 0.008;
+        comp.release.value = 0.18;
+        lastNode.connect(comp);
+        lastNode = comp;
+      }
+
+      lastNode.connect(targetCtx.destination);
+
+      // Programar cada carril audible
+      state.tracks.forEach(track => {
+        if (!isTrackAudible(track)) return;
+
+        const clipDur = getClipPlayableDuration(track);
+        const clipProjStart = track.offset;
+        const clipProjEnd = track.offset + clipDur;
+
+        // Si el clip termina antes del punto actual de inicio, saltar
+        if (clipProjEnd <= projectStartOffset) return;
+
+        const source = targetCtx.createBufferSource();
+        source.buffer = track.buffer;
+
+        const trackGain = targetCtx.createGain();
+
+        // Calcular tiempos exactos de disparo
+        let whenToStart = startAtCtxTime;
+        let bufferOffset = track.trimStart;
+        let playDuration = clipDur;
+
+        if (projectStartOffset > clipProjStart) {
+          const skip = projectStartOffset - clipProjStart;
+          bufferOffset += skip;
+          playDuration -= skip;
+        } else {
+          whenToStart += (clipProjStart - projectStartOffset);
+        }
+
+        if (playDuration <= 0.01) return;
+
+        const endCtxTime = whenToStart + playDuration;
+        const baseGain = track.gain;
+
+        // Envolvente de volumen: Fade In, Fade Out y Auto-Ducking
+        trackGain.gain.setValueAtTime(baseGain, whenToStart);
+
+        // Aplicar Fade In si arrancamos desde el inicio del clip
+        if (track.fadeIn > 0 && projectStartOffset <= clipProjStart + 0.05) {
+          const fiEnd = Math.min(endCtxTime, whenToStart + track.fadeIn);
+          trackGain.gain.setValueAtTime(0.0001, whenToStart);
+          trackGain.gain.linearRampToValueAtTime(baseGain, fiEnd);
+        }
+
+        // Aplicar Auto-Ducking en el carril de Música de Fondo cuando hablan
+        if (track.isMusic && state.duckingEnabled && voiceIntervals.length > 0) {
+          const duckedGain = baseGain * state.duckingLevel;
+          voiceIntervals.forEach(iv => {
+            const vStartCtx = startAtCtxTime + (iv.start - projectStartOffset);
+            const vEndCtx = startAtCtxTime + (iv.end - projectStartOffset);
+            if (vEndCtx > whenToStart && vStartCtx < endCtxTime) {
+              const rampDownStart = Math.max(whenToStart, vStartCtx - 0.35);
+              const rampDownEnd = Math.max(whenToStart, vStartCtx + 0.1);
+              const rampUpStart = Math.min(endCtxTime, vEndCtx);
+              const rampUpEnd = Math.min(endCtxTime, vEndCtx + 0.55);
+
+              trackGain.gain.setValueAtTime(baseGain, rampDownStart);
+              trackGain.gain.linearRampToValueAtTime(duckedGain, rampDownEnd);
+              trackGain.gain.setValueAtTime(duckedGain, rampUpStart);
+              trackGain.gain.linearRampToValueAtTime(baseGain, rampUpEnd);
+            }
+          });
+        }
+
+        // Aplicar Fade Out al final del clip
+        if (track.fadeOut > 0) {
+          const foStart = Math.max(whenToStart, endCtxTime - track.fadeOut);
+          trackGain.gain.setValueAtTime(trackGain.gain.value, foStart);
+          trackGain.gain.linearRampToValueAtTime(0.0001, endCtxTime);
+        }
+
+        source.connect(trackGain);
+        trackGain.connect(masterInput);
+
+        source.start(whenToStart, bufferOffset, playDuration);
+        nodesToCleanup.push(source);
+      });
+
+      return nodesToCleanup;
+    }
+
+    /**
+     * Inicia la reproducción en tiempo real desde state.playhead
+     */
+    function startPlayback() {
+      const totalDur = getProjectDuration();
+      if (totalDur <= 0.05) {
+        showToast('Sube al menos un audio o carga la Demo de Prueba primero.', 'warn');
+        return;
+      }
+
+      const ctxAudio = ensureAudioContext();
+      if (state.playhead >= totalDur - 0.05) {
+        state.playhead = 0;
+      }
+
+      stopPlaybackNodesOnly();
+
+      state.isPlaying = true;
+      state.playStartTime = ctxAudio.currentTime;
+      state.playStartOffset = state.playhead;
+      state.activeNodes = scheduleTracksGraph(ctxAudio, state.playStartTime, state.playStartOffset, totalDur);
+
+      updatePlayPauseUI();
+      tickPlaybackLoop();
+    }
+
+    /**
+     * Detiene nodos de audio activos sin reiniciar playhead
+     */
+    function stopPlaybackNodesOnly() {
+      state.activeNodes.forEach(node => {
+        try { node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      });
+      state.activeNodes = [];
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    /**
+     * Pausa la reproducción manteniendo la posición del cabezal
+     */
+    function pausePlayback() {
+      if (!state.isPlaying) return;
+      const ctxAudio = state.audioCtx;
+      if (ctxAudio) {
+        state.playhead = state.playStartOffset + (ctxAudio.currentTime - state.playStartTime);
+      }
+      state.isPlaying = false;
+      stopPlaybackNodesOnly();
+      updatePlayPauseUI();
+      updateProjectMetrics();
+      drawTimeline();
+    }
+
+    /**
+     * Detiene por completo y regresa el cabezal a 00:00.0
+     */
+    function stopAndRewind() {
+      state.isPlaying = false;
+      stopPlaybackNodesOnly();
+      state.playhead = 0;
+      timelineScrollWrapper.scrollLeft = 0;
+      updatePlayPauseUI();
+      updateProjectMetrics();
+      drawTimeline();
+    }
+
+    /**
+     * Bucle de animación durante la reproducción
+     */
+    function tickPlaybackLoop() {
+      if (!state.isPlaying) return;
+      const totalDur = getProjectDuration();
+      const elapsed = state.audioCtx.currentTime - state.playStartTime;
+      state.playhead = state.playStartOffset + elapsed;
+
+      if (state.playhead >= totalDur) {
+        state.playhead = totalDur;
+        state.isPlaying = false;
+        stopPlaybackNodesOnly();
+        updatePlayPauseUI();
+        updateProjectMetrics();
+        drawTimeline();
+        return;
+      }
+
+      // Auto-scroll suave si el cabezal sale de la ventana visible
+      const headX = 140 + state.playhead * state.pixelsPerSecond;
+      const viewLeft = timelineScrollWrapper.scrollLeft;
+      const viewRight = viewLeft + timelineScrollWrapper.clientWidth;
+      if (headX > viewRight - 60) {
+        timelineScrollWrapper.scrollLeft = headX - 180;
+      }
+
+      updateProjectMetrics();
+      drawTimeline();
+      state.rafId = requestAnimationFrame(tickPlaybackLoop);
+    }
+
+    /**
+     * Actualiza icono y texto del botón Reproducir / Pausar
+     */
+    function updatePlayPauseUI() {
+      const iconEl = document.getElementById('playPauseIcon');
+      const labelEl = document.getElementById('playPauseLabel');
+      const btn = document.getElementById('btnPlayPause');
+      if (state.isPlaying) {
+        iconEl.setAttribute('data-lucide', 'pause');
+        labelEl.textContent = 'Pausar';
+        btn.classList.remove('bg-sage', 'hover:bg-sage-dark');
+        btn.classList.add('bg-charcoal', 'hover:bg-charcoal/90');
+      } else {
+        iconEl.setAttribute('data-lucide', 'play');
+        labelEl.textContent = 'Reproducir';
+        btn.classList.remove('bg-charcoal', 'hover:bg-charcoal/90');
+        btn.classList.add('bg-sage', 'hover:bg-sage-dark');
+      }
+      lucide.createIcons();
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DE LÍNEA DE TIEMPO EN CANVAS (TÁCTIL / S PEN)
+     * ============================================================================
+     */
+    function drawTimeline() {
+      const dpr = window.devicePixelRatio || 1;
+      const labelColWidth = 136;
+      const totalDur = Math.max(30, getProjectDuration() + 8);
+      const logicalWidth = Math.max(timelineScrollWrapper.clientWidth, Math.ceil(labelColWidth + totalDur * state.pixelsPerSecond));
+      const logicalHeight = timelineScrollWrapper.clientHeight || 330;
+
+      if (canvas.width !== logicalWidth * dpr || canvas.height !== logicalHeight * dpr) {
+        canvas.width = logicalWidth * dpr;
+        canvas.height = logicalHeight * dpr;
+        canvas.style.width = `${logicalWidth}px`;
+        canvas.style.height = `${logicalHeight}px`;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+
+      const rulerHeight = 28;
+      const trackAreaHeight = logicalHeight - rulerHeight;
+      const laneHeight = trackAreaHeight / 4;
+
+      // 1. Fondo de regla superior
+      ctx.fillStyle = '#F2ECE4';
+      ctx.fillRect(0, 0, logicalWidth, rulerHeight);
+      ctx.strokeStyle = '#E5DDD3';
+      ctx.beginPath();
+      ctx.moveTo(0, rulerHeight);
+      ctx.lineTo(logicalWidth, rulerHeight);
+      ctx.stroke();
+
+      // Marcas de segundos en la regla
+      const stepSec = state.pixelsPerSecond >= 40 ? 1 : state.pixelsPerSecond >= 20 ? 2 : 5;
+      ctx.fillStyle = '#6E675F';
+      ctx.font = '600 10px Inter, sans-serif';
+      for (let s = 0; s <= totalDur; s += stepSec) {
+        const x = labelColWidth + s * state.pixelsPerSecond;
+        ctx.strokeStyle = '#D5CCC0';
+        ctx.beginPath();
+        ctx.moveTo(x, rulerHeight - 8);
+        ctx.lineTo(x, rulerHeight);
+        ctx.stroke();
+
+        const mins = Math.floor(s / 60);
+        const secs = String(s % 60).padStart(2, '0');
+        ctx.fillText(`${mins}:${secs}`, x + 3, 16);
+      }
+
+      // 2. Dibujar cada uno de los 4 carriles
+      state.tracks.forEach((track, idx) => {
+        const yTop = rulerHeight + idx * laneHeight;
+
+        // Fondo alterno sutil
+        ctx.fillStyle = idx % 2 === 0 ? '#FAF7F2' : '#F6F1EA';
+        ctx.fillRect(labelColWidth, yTop, logicalWidth - labelColWidth, laneHeight);
+
+        // Línea separadora horizontal
+        ctx.strokeStyle = '#E5DDD3';
+        ctx.beginPath();
+        ctx.moveTo(0, yTop + laneHeight);
+        ctx.lineTo(logicalWidth, yTop + laneHeight);
+        ctx.stroke();
+
+        // Dibujar bloque de audio y forma de onda si existe buffer
+        if (track.buffer && track.peaks) {
+          const clipDur = getClipPlayableDuration(track);
+          const clipX = labelColWidth + track.offset * state.pixelsPerSecond;
+          const clipW = Math.max(6, clipDur * state.pixelsPerSecond);
+          const padY = 6;
+          const boxY = yTop + padY;
+          const boxH = laneHeight - padY * 2;
+          const audible = isTrackAudible(track);
+
+          // Caja del clip con bordes redondeados
+          ctx.save();
+          ctx.globalAlpha = audible ? 1.0 : 0.38;
+          ctx.fillStyle = track.softBg;
+          roundRect(ctx, clipX, boxY, clipW, boxH, 10);
+          ctx.fill();
+
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = track.color;
+          roundRect(ctx, clipX, boxY, clipW, boxH, 10);
+          ctx.stroke();
+
+          // Dibujar barras de forma de onda
+          const totalBufDur = track.buffer.duration;
+          const startRatio = track.trimStart / totalBufDur;
+          const endRatio = Math.max(startRatio, (totalBufDur - track.trimEnd) / totalBufDur);
+          const startPeakIdx = Math.floor(startRatio * track.peaks.length);
+          const endPeakIdx = Math.max(startPeakIdx + 1, Math.floor(endRatio * track.peaks.length));
+          const visiblePeaksCount = endPeakIdx - startPeakIdx;
+
+          const barStep = 3;
+          const numBars = Math.max(1, Math.floor((clipW - 8) / barStep));
+          const centerY = boxY + boxH / 2;
+          const maxAmp = (boxH / 2) - 6;
+
+          ctx.fillStyle = track.color;
+          for (let b = 0; b < numBars; b++) {
+            const pIdx = startPeakIdx + Math.floor((b / numBars) * visiblePeaksCount);
+            const amp = Math.min(1, (track.peaks[pIdx] || 0) * track.gain);
+            const barH = Math.max(2, amp * maxAmp * 2);
+            ctx.fillRect(clipX + 4 + b * barStep, centerY - barH / 2, 2, barH);
+          }
+
+          // Etiqueta de nombre del archivo dentro del clip
+          ctx.fillStyle = '#24211E';
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText(track.fileName.slice(0, 26), clipX + 8, boxY + 13);
+          ctx.restore();
+        } else {
+          // Guía vacía
+          ctx.fillStyle = '#9C948A';
+          ctx.font = '400 11px Inter, sans-serif';
+          ctx.fillText('Sin audio cargado', labelColWidth + 16, yTop + laneHeight / 2 + 4);
+        }
+
+        // Columna izquierda fija de etiqueta del carril
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, yTop, labelColWidth, laneHeight);
+        ctx.strokeStyle = '#E5DDD3';
+        ctx.beginPath();
+        ctx.moveTo(labelColWidth, yTop);
+        ctx.lineTo(labelColWidth, yTop + laneHeight);
+        ctx.stroke();
+
+        // Barra vertical de color identificador
+        ctx.fillStyle = track.color;
+        ctx.fillRect(0, yTop, 5, laneHeight);
+
+        ctx.fillStyle = '#24211E';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillText(`Carril ${idx + 1}`, 12, yTop + 22);
+
+        ctx.fillStyle = '#6E675F';
+        ctx.font = '500 10px Inter, sans-serif';
+        const shortLabel = idx === 0 ? 'Voz Itzel' : idx === 1 ? 'Voz Julio' : idx === 2 ? 'Intro / Outro' : 'Música Fondo';
+        ctx.fillText(shortLabel, 12, yTop + 38);
+
+        if (track.muted || track.solo) {
+          ctx.fillStyle = track.solo ? '#476152' : '#A85235';
+          ctx.font = '700 9px Inter, sans-serif';
+          ctx.fillText(track.solo ? 'SOLO' : 'MUTE', 12, yTop + 53);
+        }
+      });
+
+      // 3. Dibujar Marcadores de Edición
+      state.markers.forEach(m => {
+        const mx = labelColWidth + m.time * state.pixelsPerSecond;
+        ctx.strokeStyle = '#5E7D6B';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(mx, rulerHeight);
+        ctx.lineTo(mx, logicalHeight);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#5E7D6B';
+        ctx.beginPath();
+        ctx.arc(mx, rulerHeight - 5, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Dibujar Cabezal de Reproducción (Playhead Terracota)
+      const headX = labelColWidth + state.playhead * state.pixelsPerSecond;
+      ctx.strokeStyle = '#C96A4A';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(headX, 0);
+      ctx.lineTo(headX, logicalHeight);
+      ctx.stroke();
+
+      // Triángulo superior del cabezal
+      ctx.fillStyle = '#C96A4A';
+      ctx.beginPath();
+      ctx.moveTo(headX - 7, 0);
+      ctx.lineTo(headX + 7, 0);
+      ctx.lineTo(headX, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    /**
+     * Interacción táctil y S Pen sobre el Canvas para mover el cabezal al segundo exacto
+     */
+    function handleTimelinePointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const xInCanvas = clientX - rect.left;
+      const labelColWidth = 136;
+      const targetSec = Math.max(0, (xInCanvas - labelColWidth) / state.pixelsPerSecond);
+
+      const wasPlaying = state.isPlaying;
+      if (wasPlaying) {
+        pausePlayback();
+      }
+      state.playhead = targetSec;
+      updateProjectMetrics();
+      drawTimeline();
+      if (wasPlaying) {
+        startPlayback();
+      }
+    }
+
+    let isScrubbingTimeline = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      isScrubbingTimeline = true;
+      canvas.setPointerCapture(e.pointerId);
+      handleTimelinePointer(e.clientX);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isScrubbingTimeline) return;
+      handleTimelinePointer(e.clientX);
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      isScrubbingTimeline = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    /**
+     * ============================================================================
+     * RENDERIZADO DE TARJETAS DE CONTROL POR CARRIL
+     * ============================================================================
+     */
+    function renderTrackCards() {
+      tracksContainer.innerHTML = '';
+
+      state.tracks.forEach((track) => {
+        const dur = getClipPlayableDuration(track);
+        const maxTrim = track.buffer ? Math.max(0, track.buffer.duration - 0.2) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'bg-ivory rounded-3xl border border-sandBorder p-4 sm:p-5 shadow-editorial space-y-4 transition';
+        card.style.borderLeftWidth = '5px';
+        card.style.borderLeftColor = track.color;
+
+        card.innerHTML = `
+          <!-- Cabecera del Carril -->
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md" style="background:${track.softBg}; color:${track.color}">
+                  Carril ${track.id + 1}
+                </span>
+                <h3 class="text-base font-bold text-charcoal">${track.name}</h3>
+              </div>
+              <p class="text-xs text-warmGray mt-0.5">${track.buffer ? `${track.fileName} (${formatTime(dur, 1)})` : track.role}</p>
+            </div>
+
+            <!-- Botones Mute / Solo / Subir -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="mute" data-id="${track.id}"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${track.muted ? 'bg-terracotta text-white border-terracotta' : 'bg-cream text-warmGray border-sandBorder hover:bg-sand'}">
+                M
+              </button>
+              <button type="button" data-action="solo" data-id="${track.id}"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${track.solo ? 'bg-sage text-white border-sage' : 'bg-cream text-warmGray border-sandBorder hover:bg-sand'}">
+                S
+              </button>
+              <label class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer flex items-center gap-1.5 shadow-xs transition active:scale-95"
+                style="background:${track.color}">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>${track.buffer ? 'Cambiar' : 'Subir Audio'}</span>
+                <input type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg" class="hidden" data-file-track="${track.id}" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Controles de Mezcla y Tiempo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <!-- Volumen / Ganancia -->
+            <div class="p-2.5 rounded-2xl bg-cream/80 border border-sandBorder space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-warmGray">Volumen</span>
+                <span id="gainVal-${track.id}" class="font-mono font-bold text-charcoal">${Math.round(track.gain * 100)}%</span>
+              </div>
+              <input type="range" min="0" max="1.5" step="0.02" value="${track.gain}"
+                data-prop="gain" data-id="${track.id}" class="w-full ${track.sliderClass}" />
+            </div>
+
+            <!-- Posición Inicio (Offset) -->
+            <div class="p-2.5 rounded-2xl bg-cream/80 border border-sandBorder space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-warmGray">Inicia en (Offset)</span>
+                <span id="offsetVal-${track.id}" class="font-mono font-bold text-charcoal">${track.offset.toFixed(1)} s</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-nudge="-0.5" data-id="${track.id}" class="px-2 py-1 rounded-lg bg-ivory border border-sandBorder text-xs font-bold">-0.5s</button>
+                <input type="number" step="0.1" min="0" max="3600" value="${track.offset}"
+                  data-num-prop="offset" data-id="${track.id}"
+                  class="w-full text-center font-mono text-xs font-bold py-1 rounded-lg bg-ivory border border-sandBorder text-charcoal" />
+                <button type="button" data-nudge="0.5" data-id="${track.id}" class="px-2 py-1 rounded-lg bg-ivory border border-sandBorder text-xs font-bold">+0.5s</button>
+              </div>
+            </div>
+
+            <!-- Recorte Inicio y Fin (Trim) -->
+            <div class="p-2.5 rounded-2xl bg-cream/80 border border-sandBorder space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-warmGray">Recorte Entrada / Salida</span>
+                <span id="trimVal-${track.id}" class="font-mono font-semibold text-charcoal">-${track.trimStart.toFixed(1)}s / -${track.trimEnd.toFixed(1)}s</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="range" min="0" max="${maxTrim}" step="0.1" value="${track.trimStart}"
+                  ${!track.buffer ? 'disabled' : ''} data-prop="trimStart" data-id="${track.id}" class="w-full ${track.sliderClass}" title="Recortar inicio" />
+                <input type="range" min="0" max="${maxTrim}" step="0.1" value="${track.trimEnd}"
+                  ${!track.buffer ? 'disabled' : ''} data-prop="trimEnd" data-id="${track.id}" class="w-full ${track.sliderClass}" title="Recortar final" />
+              </div>
+            </div>
+
+            <!-- Fade In / Fade Out -->
+            <div class="p-2.5 rounded-2xl bg-cream/80 border border-sandBorder space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-warmGray">Fade In / Fade Out</span>
+                <span id="fadeVal-${track.id}" class="font-mono font-semibold text-charcoal">${track.fadeIn.toFixed(1)}s / ${track.fadeOut.toFixed(1)}s</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="range" min="0" max="8" step="0.1" value="${track.fadeIn}"
+                  data-prop="fadeIn" data-id="${track.id}" class="w-full ${track.sliderClass}" title="Fade In" />
+                <input type="range" min="0" max="8" step="0.1" value="${track.fadeOut}"
+                  data-prop="fadeOut" data-id="${track.id}" class="w-full ${track.sliderClass}" title="Fade Out" />
+              </div>
+            </div>
+          </div>
+
+          ${track.isMusic ? `
+            <!-- Control Exclusivo Auto-Ducking en Música de Fondo -->
+            <div class="p-3 rounded-2xl bg-slateWarm-soft/80 border border-slateWarm/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="chkAutoDucking" type="checkbox" ${state.duckingEnabled ? 'checked' : ''} class="w-4 h-4 accent-[#4A6B82] rounded" />
+                <div>
+                  <span class="block text-xs font-bold text-charcoal">Auto-Ducking Inteligente</span>
+                  <span class="block text-[11px] text-warmGray">Baja la música automáticamente cuando hablan las voces.</span>
+                </div>
+              </label>
+              <div class="flex items-center gap-2 sm:w-44">
+                <span class="text-[11px] font-medium text-warmGray shrink-0">Fondo:</span>
+                <input id="duckingSlider" type="range" min="0.05" max="0.60" step="0.01" value="${state.duckingLevel}"
+                  ${!state.duckingEnabled ? 'disabled' : ''} class="w-full slider-slate" />
+                <span id="duckingValLabel" class="text-xs font-mono font-bold text-charcoal w-9 text-right">${Math.round(state.duckingLevel * 100)}%</span>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        tracksContainer.appendChild(card);
+      });
+
+      bindTrackCardEvents();
+      lucide.createIcons();
+    }
+
+    /**
+     * Conecta eventos de inputs, botones y deslizadores de cada carril
+     */
+    function bindTrackCardEvents() {
+      // Subida de archivos
+      document.querySelectorAll('input[data-file-track]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const trackId = Number(e.target.dataset.fileTrack);
+          const file = e.target.files[0];
+          if (file) loadFileIntoTrack(trackId, file);
+        });
+      });
+
+      // Mute / Solo
+      document.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          const action = btn.dataset.action;
+          state.tracks[id][action] = !state.tracks[id][action];
+          if (state.isPlaying) {
+            pausePlayback();
+            startPlayback();
+          }
+          renderTrackCards();
+          drawTimeline();
+        });
+      });
+
+      // Sliders (Gain, Trim, Fade)
+      document.querySelectorAll('input[data-prop]').forEach(slider => {
+        slider.addEventListener('input', () => {
+          const id = Number(slider.dataset.id);
+          const prop = slider.dataset.prop;
+          const val = Number(slider.value);
+          const track = state.tracks[id];
+          track[prop] = val;
+
+          if (prop === 'gain') {
+            document.getElementById(`gainVal-${id}`).textContent = `${Math.round(val * 100)}%`;
+          } else if (prop === 'trimStart' || prop === 'trimEnd') {
+            document.getElementById(`trimVal-${id}`).textContent = `-${track.trimStart.toFixed(1)}s / -${track.trimEnd.toFixed(1)}s`;
+            updateProjectMetrics();
+          } else if (prop === 'fadeIn' || prop === 'fadeOut') {
+            document.getElementById(`fadeVal-${id}`).textContent = `${track.fadeIn.toFixed(1)}s / ${track.fadeOut.toFixed(1)}s`;
+          }
+          drawTimeline();
+        });
+      });
+
+      // Offset numérico y botones -0.5s / +0.5s
+      document.querySelectorAll('input[data-num-prop="offset"]').forEach(numInput => {
+        numInput.addEventListener('change', () => {
+          const id = Number(numInput.dataset.id);
+          const val = Math.max(0, Number(numInput.value) || 0);
+          state.tracks[id].offset = val;
+          document.getElementById(`offsetVal-${id}`).textContent = `${val.toFixed(1)} s`;
+          updateProjectMetrics();
+          drawTimeline();
+        });
+      });
+
+      document.querySelectorAll('button[data-nudge]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          const delta = Number(btn.dataset.nudge);
+          const next = Math.max(0, Number((state.tracks[id].offset + delta).toFixed(1)));
+          state.tracks[id].offset = next;
+          renderTrackCards();
+          updateProjectMetrics();
+          drawTimeline();
+        });
+      });
+
+      // Controles Auto-Ducking
+      const chkDuck = document.getElementById('chkAutoDucking');
+      const duckSlider = document.getElementById('duckingSlider');
+      if (chkDuck && duckSlider) {
+        chkDuck.addEventListener('change', () => {
+          state.duckingEnabled = chkDuck.checked;
+          duckSlider.disabled = !state.duckingEnabled;
+          showToast(state.duckingEnabled ? 'Auto-Ducking activado para música de fondo.' : 'Auto-Ducking desactivado.', 'info');
+        });
+        duckSlider.addEventListener('input', () => {
+          state.duckingLevel = Number(duckSlider.value);
+          document.getElementById('duckingValLabel').textContent = `${Math.round(state.duckingLevel * 100)}%`;
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * HERRAMIENTA DE CORTES DESTRUCTIVOS EN BUFFER (CON DESHACER)
+     * ============================================================================
+     */
+    function saveUndoSnapshot(trackId) {
+      const track = state.tracks[trackId];
+      if (!track.buffer) return;
+      state.undoStack.push({
+        trackId,
+        buffer: track.buffer,
+        peaks: track.peaks,
+        trimStart: track.trimStart,
+        trimEnd: track.trimEnd,
+        offset: track.offset
+      });
+      document.getElementById('btnUndoCut').disabled = false;
+    }
+
+    function undoLastCut() {
+      if (!state.undoStack.length) return;
+      const snap = state.undoStack.pop();
+      const track = state.tracks[snap.trackId];
+      track.buffer = snap.buffer;
+      track.peaks = snap.peaks;
+      track.trimStart = snap.trimStart;
+      track.trimEnd = snap.trimEnd;
+      track.offset = snap.offset;
+
+      if (!state.undoStack.length) {
+        document.getElementById('btnUndoCut').disabled = true;
+      }
+      updateProjectMetrics();
+      renderTrackCards();
+      drawTimeline();
+      showToast('Último corte deshecho correctamente.', 'success');
+    }
+
+    /**
+     * Elimina un intervalo [cutStartInBuffer, cutEndInBuffer] del AudioBuffer y une los extremos con crossfade suave
+     */
+    function spliceRemoveFromTrack(trackId, removeStartSec, removeEndSec) {
+      const track = state.tracks[trackId];
+      if (!track.buffer) return;
+
+      const ctxAudio = ensureAudioContext();
+      const oldBuf = track.buffer;
+      const sr = oldBuf.sampleRate;
+      const channels = oldBuf.numberOfChannels;
+
+      const startSample = Math.max(0, Math.floor(removeStartSec * sr));
+      const endSample = Math.min(oldBuf.length, Math.floor(removeEndSec * sr));
+      const removedLen = endSample - startSample;
+
+      if (removedLen <= 0 || oldBuf.length - removedLen < sr * 0.1) {
+        showToast('El tramo seleccionado es demasiado corto o dejaría vacío el carril.', 'warn');
+        return;
+      }
+
+      saveUndoSnapshot(trackId);
+
+      const newLen = oldBuf.length - removedLen;
+      const newBuf = ctxAudio.createBuffer(channels, newLen, sr);
+      const fadeSamples = Math.min(Math.floor(sr * 0.015), Math.floor(startSample / 2), Math.floor((oldBuf.length - endSample) / 2));
+
+      for (let ch = 0; ch < channels; ch++) {
+        const src = oldBuf.getChannelData(ch);
+        const dst = newBuf.getChannelData(ch);
+
+        // Copiar parte anterior al corte
+        dst.set(src.subarray(0, startSample), 0);
+        // Copiar parte posterior al corte
+        dst.set(src.subarray(endSample), startSample);
+
+        // Suavizado de 15ms en el punto de unión para evitar clics digitales
+        for (let i = 0; i < fadeSamples; i++) {
+          const idx = startSample - fadeSamples + i;
+          if (idx >= 0 && idx < newLen) {
+            const gainOut = 1 - (i / fadeSamples);
+            dst[idx] *= gainOut;
+          }
+          const idxIn = startSample + i;
+          if (idxIn >= 0 && idxIn < newLen) {
+            const gainIn = i / fadeSamples;
+            dst[idxIn] *= gainIn;
+          }
+        }
+      }
+
+      track.buffer = newBuf;
+      track.peaks = computeWaveformPeaks(newBuf, Math.min(3000, Math.max(600, Math.floor(newBuf.duration * 35))));
+      updateProjectMetrics();
+      renderTrackCards();
+      drawTimeline();
+      showToast(`Corte aplicado (-${(removedLen / sr).toFixed(2)}s) y audio unido sin clics.`, 'success');
+    }
+
+    // Abrir Modal de Corte
+    const cutModal = document.getElementById('cutModal');
+    document.getElementById('btnCutAtPlayhead').addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      const trackId = Number(document.getElementById('cutTrackSelect').value);
+      const track = state.tracks[trackId];
+      if (!track.buffer) {
+        showToast(`El carril "${track.name}" no tiene audio cargado todavía.`, 'warn');
+        return;
+      }
+      const relTime = state.playhead - track.offset;
+      const playable = getClipPlayableDuration(track);
+      if (relTime < 0 || relTime > playable) {
+        showToast('Coloca el cabezal encima de la onda del carril que deseas cortar.', 'warn');
+        return;
+      }
+
+      document.getElementById('cutModalSubtitle').textContent = `${track.name} • Posición: ${formatTime(state.playhead, 1)}`;
+      document.getElementById('cutModalTimeBadge').textContent = formatTime(state.playhead, 2);
+      cutModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseCutModal').addEventListener('click', () => cutModal.classList.add('hidden'));
+    cutModal.addEventListener('click', (e) => { if (e.target === cutModal) cutModal.classList.add('hidden'); });
+
+    const customCutDurInput = document.getElementById('customCutDurInput');
+    customCutDurInput.addEventListener('input', () => {
+      document.getElementById('customCutDurLabel').textContent = `${Number(customCutDurInput.value).toFixed(1)} s`;
+    });
+
+    document.getElementById('btnCutRemoveSpan').addEventListener('click', () => {
+      const trackId = Number(document.getElementById('cutTrackSelect').value);
+      const track = state.tracks[trackId];
+      const bufPos = track.trimStart + (state.playhead - track.offset);
+      cutModal.classList.add('hidden');
+      spliceRemoveFromTrack(trackId, bufPos, bufPos + 2.0);
+    });
+
+    document.getElementById('btnCutCustomSpan').addEventListener('click', () => {
+      const trackId = Number(document.getElementById('cutTrackSelect').value);
+      const track = state.tracks[trackId];
+      const dur = Number(customCutDurInput.value);
+      const bufPos = track.trimStart + (state.playhead - track.offset);
+      cutModal.classList.add('hidden');
+      spliceRemoveFromTrack(trackId, bufPos, bufPos + dur);
+    });
+
+    document.getElementById('btnTrimBeforePlayhead').addEventListener('click', () => {
+      const trackId = Number(document.getElementById('cutTrackSelect').value);
+      const track = state.tracks[trackId];
+      saveUndoSnapshot(trackId);
+      const cutDelta = Math.max(0, state.playhead - track.offset);
+      track.trimStart = Math.min(track.buffer.duration - 0.2, track.trimStart + cutDelta);
+      track.offset = state.playhead;
+      cutModal.classList.add('hidden');
+      updateProjectMetrics();
+      renderTrackCards();
+      drawTimeline();
+      showToast('Inicio recortado hasta el cabezal.', 'success');
+    });
+
+    document.getElementById('btnTrimAfterPlayhead').addEventListener('click', () => {
+      const trackId = Number(document.getElementById('cutTrackSelect').value);
+      const track = state.tracks[trackId];
+      saveUndoSnapshot(trackId);
+      const keepDur = Math.max(0.1, state.playhead - track.offset);
+      track.trimEnd = Math.max(0, track.buffer.duration - track.trimStart - keepDur);
+      cutModal.classList.add('hidden');
+      updateProjectMetrics();
+      renderTrackCards();
+      drawTimeline();
+      showToast('Final recortado en el cabezal.', 'success');
+    });
+
+    document.getElementById('btnUndoCut').addEventListener('click', undoLastCut);
+
+    /**
+     * ============================================================================
+     * MARCADORES DE EDICIÓN
+     * ============================================================================
+     */
+    function addMarker(customNote = '') {
+      const note = customNote.trim() || `Marca en ${formatTime(state.playhead, 1)}`;
+      state.markers.push({
+        id: Date.now() + Math.random(),
+        time: state.playhead,
+        note
+      });
+      state.markers.sort((a, b) => a.time - b.time);
+      renderMarkers();
+      drawTimeline();
+      showToast(`Marcador guardado en ${formatTime(state.playhead, 1)}`, 'info');
+    }
+
+    function renderMarkers() {
+      const list = document.getElementById('markersList');
+      document.getElementById('markersCount').textContent = `${state.markers.length} notas`;
+
+      if (!state.markers.length) {
+        list.innerHTML = `<li class="text-xs text-warmGray italic py-4 text-center bg-cream/60 rounded-xl border border-dashed border-sandBorder">
+          Aún no hay marcadores. Mueve el cabezal y toca "Añadir Marcador Aquí".
+        </li>`;
+        return;
+      }
+
+      list.innerHTML = state.markers.map(m => `
+        <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cream border border-sandBorder">
+          <button type="button" data-jump-marker="${m.time}" class="flex items-center gap-2 text-left flex-1 min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-sage-soft text-sage-dark font-mono text-xs font-bold shrink-0">
+              ${formatTime(m.time, 1)}
+            </span>
+            <span class="text-xs font-medium text-charcoal truncate">${m.note}</span>
+          </button>
+          <button type="button" data-del-marker="${m.id}" class="p-1 text-warmGray hover:text-terracotta">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('button[data-jump-marker]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playhead = Number(btn.dataset.jumpMarker);
+          updateProjectMetrics();
+          drawTimeline();
+        });
+      });
+
+      list.querySelectorAll('button[data-del-marker]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.delMarker);
+          state.markers = state.markers.filter(x => x.id !== id);
+          renderMarkers();
+          drawTimeline();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('btnAddMarker').addEventListener('click', () => addMarker());
+    document.getElementById('btnSaveMarkerNote').addEventListener('click', () => {
+      const input = document.getElementById('markerNoteInput');
+      addMarker(input.value);
+      input.value = '';
+    });
+
+    /**
+     * ============================================================================
+     * DEMO SINTÉTICA DE PRUEBA (100% OFFLINE SIN ARCHIVOS EXTERNOS)
+     * ============================================================================
+     */
+    function loadDemoSession() {
+      if (state.isPlaying) pausePlayback();
+      const ctxAudio = ensureAudioContext();
+      const sr = ctxAudio.sampleRate;
+
+      // 1. Intro cálida (acorde suave de 4.5s)
+      const introLen = Math.floor(sr * 4.5);
+      const introBuf = ctxAudio.createBuffer(2, introLen, sr);
+      const freqs = [261.63, 329.63, 392.00, 493.88]; // Cmaj7 cálido
+      for (let ch = 0; ch < 2; ch++) {
+        const data = introBuf.getChannelData(ch);
+        for (let i = 0; i < introLen; i++) {
+          const t = i / sr;
+          const env = Math.min(1, t / 0.4) * Math.max(0, 1 - Math.max(0, t - 3.0) / 1.5);
+          let sample = 0;
+          freqs.forEach((f, idx) => {
+            sample += Math.sin(2 * Math.PI * (f + (ch === 1 ? 0.6 : 0)) * t) * (0.12 / (idx + 1));
+          });
+          data[i] = sample * env;
+        }
+      }
+
+      // 2. Voz Principal simulada (cadencia silábica de 10s)
+      const v1Len = Math.floor(sr * 10);
+      const v1Buf = ctxAudio.createBuffer(1, v1Len, sr);
+      const v1Data = v1Buf.getChannelData(0);
+      for (let i = 0; i < v1Len; i++) {
+        const t = i / sr;
+        const phraseActive = (t > 0.3 && t < 4.2) || (t > 5.8 && t < 9.5);
+        const syllable = Math.max(0, Math.sin(2 * Math.PI * 3.4 * t));
+        const pitch = 195 + Math.sin(2 * Math.PI * 1.8 * t) * 28;
+        const tone = Math.sin(2 * Math.PI * pitch * t) * 0.25 + Math.sin(2 * Math.PI * pitch * 2 * t) * 0.08;
+        v1Data[i] = phraseActive ? tone * Math.pow(syllable, 1.4) : 0;
+      }
+
+      // 3. Voz Co-host simulada (responde en el hueco 4.0s - 6.0s)
+      const v2Len = Math.floor(sr * 8);
+      const v2Buf = ctxAudio.createBuffer(1, v2Len, sr);
+      const v2Data = v2Buf.getChannelData(0);
+      for (let i = 0; i < v2Len; i++) {
+        const t = i / sr;
+        const phraseActive = (t > 1.2 && t < 3.4) || (t > 6.2 && t < 7.8);
+        const syllable = Math.max(0, Math.sin(2 * Math.PI * 3.8 * t));
+        const pitch = 135 + Math.cos(2 * Math.PI * 1.5 * t) * 18;
+        const tone = Math.sin(2 * Math.PI * pitch * t) * 0.28 + Math.sin(2 * Math.PI * pitch * 2 * t) * 0.1;
+        v2Data[i] = phraseActive ? tone * Math.pow(syllable, 1.3) : 0;
+      }
+
+      // 4. Música de fondo suave de 15s
+      const bgLen = Math.floor(sr * 15);
+      const bgBuf = ctxAudio.createBuffer(2, bgLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = bgBuf.getChannelData(ch);
+        for (let i = 0; i < bgLen; i++) {
+          const t = i / sr;
+          const chord = Math.floor(t / 3.75) % 2 === 0 ? [220, 261.63, 329.63] : [174.61, 220, 261.63];
+          let s = 0;
+          chord.forEach(f => { s += Math.sin(2 * Math.PI * f * t) * 0.09; });
+          data[i] = s;
+        }
+      }
+
+      state.tracks[2].buffer = introBuf;
+      state.tracks[2].peaks = computeWaveformPeaks(introBuf, 500);
+      state.tracks[2].fileName = 'Demo_Intro_Calida.wav';
+      state.tracks[2].offset = 0;
+      state.tracks[2].gain = 0.85;
+
+      state.tracks[0].buffer = v1Buf;
+      state.tracks[0].peaks = computeWaveformPeaks(v1Buf, 800);
+      state.tracks[0].fileName = 'Demo_Voz_Itzel.wav';
+      state.tracks[0].offset = 3.2;
+      state.tracks[0].gain = 1.05;
+
+      state.tracks[1].buffer = v2Buf;
+      state.tracks[1].peaks = computeWaveformPeaks(v2Buf, 700);
+      state.tracks[1].fileName = 'Demo_Voz_Julio.wav';
+      state.tracks[1].offset = 6.2;
+      state.tracks[1].gain = 1.05;
+
+      state.tracks[3].buffer = bgBuf;
+      state.tracks[3].peaks = computeWaveformPeaks(bgBuf, 900);
+      state.tracks[3].fileName = 'Demo_Musica_Fondo.wav';
+      state.tracks[3].offset = 0;
+      state.tracks[3].gain = 0.65;
+
+      state.playhead = 0;
+      updateProjectMetrics();
+      renderTrackCards();
+      drawTimeline();
+      showToast('Demo cargada: escucha cómo Auto-Ducking baja la música cuando hablan las voces.', 'success');
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZADO OFFLINE Y EXPORTACIÓN .WAV ESTÉREO 44.1 KHZ / 16-BIT PCM
+     * ============================================================================
+     */
+    async function exportMasterWav() {
+      const totalDur = getProjectDuration();
+      if (totalDur <= 0.05) {
+        showToast('No hay audio cargado para exportar. Sube pistas o carga la Demo.', 'warn');
+        return;
+      }
+
+      if (state.isPlaying) pausePlayback();
+
+      const progressBox = document.getElementById('exportProgressBox');
+      const progressBar = document.getElementById('exportProgressBar');
+      const statusText = document.getElementById('exportStatusText');
+      const percentText = document.getElementById('exportPercentText');
+      const resultBox = document.getElementById('masterResultBox');
+
+      progressBox.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      progressBar.style.width = '15%';
+      percentText.textContent = '15%';
+      statusText.textContent = 'Preparando motor OfflineAudioContext (44.1 kHz)...';
+
+      await new Promise(r => setTimeout(r, 60));
+
+      try {
+        const sampleRate = 44100;
+        const lengthSamples = Math.ceil((totalDur + 0.25) * sampleRate);
+        const offlineCtx = new OfflineAudioContext(2, lengthSamples, sampleRate);
+
+        scheduleTracksGraph(offlineCtx, 0, 0, totalDur);
+
+        progressBar.style.width = '45%';
+        percentText.textContent = '45%';
+        statusText.textContent = 'Mezclando carriles, Auto-Ducking y compresión...';
+
+        const renderedBuffer = await offlineCtx.startRendering();
+
+        progressBar.style.width = '75%';
+        percentText.textContent = '75%';
+        statusText.textContent = 'Normalizando y codificando archivo WAV 16-bit PCM...';
+
+        await new Promise(r => setTimeout(r, 40));
+
+        const useNormalize = document.getElementById('chkNormalize').checked;
+        const wavBlob = encodeAudioBufferToWav(renderedBuffer, useNormalize);
+        const wavUrl = URL.createObjectURL(wavBlob);
+
+        progressBar.style.width = '100%';
+        percentText.textContent = '100%';
+        statusText.textContent = '¡Renderizado completado!';
+
+        // Mostrar reproductor y disparar descarga directa
+        const player = document.getElementById('masterAudioPlayer');
+        const dlLink = document.getElementById('downloadMasterLink');
+        const fileMeta = document.getElementById('masterFileMeta');
+        const fileName = 'El_Respiro_de_Mama_Episodio_Master.wav';
+        const mbSize = (wavBlob.size / (1024 * 1024)).toFixed(2);
+
+        player.src = wavUrl;
+        dlLink.href = wavUrl;
+        dlLink.download = fileName;
+        fileMeta.textContent = `${fileName} • ${formatTime(totalDur, 1)} (${mbSize} MB)`;
+
+        resultBox.classList.remove('hidden');
+        dlLink.click();
+
+        showToast('Episodio masterizado y descargado en formato .WAV.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Ocurrió un error al renderizar el archivo WAV.', 'warn');
+      }
+    }
+
+    /**
+     * Codifica un AudioBuffer estéreo a Blob WAV 16-bit PCM estándar
+     */
+    function encodeAudioBufferToWav(audioBuffer, normalize = true) {
+      const numChannels = 2;
+      const sampleRate = audioBuffer.sampleRate;
+      const left = audioBuffer.getChannelData(0);
+      const right = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : left;
+      const numSamples = left.length;
+
+      // Buscar pico máximo para normalización a -1.0 dBFS (~0.891)
+      let normScale = 1.0;
+      if (normalize) {
+        let peak = 0;
+        for (let i = 0; i < numSamples; i++) {
+          const absL = Math.abs(left[i]);
+          const absR = Math.abs(right[i]);
+          if (absL > peak) peak = absL;
+          if (absR > peak) peak = absR;
+        }
+        if (peak > 0.001) {
+          normScale = 0.891 / peak;
+        }
+      }
+
+      const dataByteLength = numSamples * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + dataByteLength);
+      const view = new DataView(buffer);
+
+      // Cabecera RIFF / WAVE
+      writeAscii(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataByteLength, true);
+      writeAscii(view, 8, 'WAVE');
+      writeAscii(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true); // 16-bit
+      writeAscii(view, 36, 'data');
+      view.setUint32(40, dataByteLength, true);
+
+      // Escribir muestras intercaladas L/R
+      let offset = 44;
+      for (let i = 0; i < numSamples; i++) {
+        let sL = Math.max(-1, Math.min(1, left[i] * normScale));
+        let sR = Math.max(-1, Math.min(1, right[i] * normScale));
+        view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+        view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+        offset += 4;
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function writeAscii(view, offset, str) {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    /**
+     * ============================================================================
+     * EVENTOS GLOBALES DE TRANSPORTE, ZOOM Y TECLADO
+     * ============================================================================
+     */
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      if (state.isPlaying) pausePlayback();
+      else startPlayback();
+    });
+
+    document.getElementById('btnStop').addEventListener('click', stopAndRewind);
+    document.getElementById('btnExportWav').addEventListener('click', exportMasterWav);
+    document.getElementById('btnLoadDemo').addEventListener('click', loadDemoSession);
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      state.pixelsPerSecond = Math.min(120, Math.round(state.pixelsPerSecond * 1.35));
+      document.getElementById('zoomLabel').textContent = `${Math.round((state.pixelsPerSecond / 24) * 100)}%`;
+      drawTimeline();
+    });
+
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      state.pixelsPerSecond = Math.max(8, Math.round(state.pixelsPerSecond / 1.35));
+      document.getElementById('zoomLabel').textContent = `${Math.round((state.pixelsPerSecond / 24) * 100)}%`;
+      drawTimeline();
+    });
+
+    // Atajo de teclado: Barra espaciadora para Play / Pausa (si no está escribiendo en un input)
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (state.isPlaying) pausePlayback();
+        else startPlayback();
+      }
+    });
+
+    window.addEventListener('resize', drawTimeline);
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTrackCards();
+      updateProjectMetrics();
+      drawTimeline();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
