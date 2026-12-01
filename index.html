@@ -914,7 +914,7 @@
       const src = audioCtx.createBufferSource();
       src.buffer = buf;
       src.connect(audioCtx.destination);
-      src.start();
+      src.start(audioCtx.currentTime);
       state.previewSrc = src;
       document.getElementById('statusBadge').textContent = `Escuchando previa: ${track.name} (${track.mood})`;
     };
@@ -1002,22 +1002,22 @@
     }
 
     let liveNodes = [];
-    function scheduleVoiceTrack(targetCtx, masterGain, offsetSec, totalDur, cfg) {
+    function scheduleVoiceTrack(targetCtx, masterGain, baseWhen, offsetSec, totalDur, cfg) {
       if (!cfg.buffer) return;
       const anySolo = state.itzelSolo || state.julioSolo;
       const audible = anySolo ? cfg.solo : !cfg.muted;
       if (!audible) return;
 
       const gainNode = targetCtx.createGain();
-      gainNode.gain.setValueAtTime(cfg.vol, 0);
+      gainNode.gain.setValueAtTime(cfg.vol, baseWhen);
 
       cfg.mutes.forEach(m => {
         const sRel = m.from - offsetSec;
         const eRel = m.to - offsetSec;
         if (eRel > 0 && sRel < totalDur) {
-          const t0 = Math.max(0, sRel);
-          const t1 = Math.max(t0 + 0.02, eRel);
-          gainNode.gain.setValueAtTime(cfg.vol, Math.max(0, t0 - 0.03));
+          const t0 = baseWhen + Math.max(0, sRel);
+          const t1 = baseWhen + Math.max(Math.max(0, sRel) + 0.02, eRel);
+          gainNode.gain.setValueAtTime(cfg.vol, Math.max(baseWhen, t0 - 0.03));
           gainNode.gain.linearRampToValueAtTime(0.0, t0);
           gainNode.gain.setValueAtTime(0.0, t1);
           gainNode.gain.linearRampToValueAtTime(cfg.vol, t1 + 0.04);
@@ -1030,17 +1030,17 @@
       gainNode.connect(masterGain);
 
       if (offsetSec < cfg.start) {
-        src.start(cfg.start - offsetSec, cfg.trim);
+        src.start(baseWhen + (cfg.start - offsetSec), cfg.trim);
       } else {
         const into = offsetSec - cfg.start + cfg.trim;
         if (into < cfg.buffer.duration) {
-          src.start(0, into);
+          src.start(baseWhen, into);
         }
       }
       if (targetCtx === audioCtx) liveNodes.push(src);
     }
 
-    function scheduleMix(targetCtx, offsetSec = 0) {
+    function scheduleMix(targetCtx, offsetSec = 0, baseWhen = 0) {
       const totalDur = getTotalDuration();
       const masterGain = targetCtx.createGain();
       masterGain.gain.value = 0.92;
@@ -1049,7 +1049,7 @@
       if (state.bgBuffer) {
         const bgGain = targetCtx.createGain();
         const duckedVal = state.bgVol * state.duckLevel;
-        bgGain.gain.setValueAtTime(state.bgVol, 0);
+        bgGain.gain.setValueAtTime(state.bgVol, baseWhen);
 
         const bgSrc = targetCtx.createBufferSource();
         bgSrc.buffer = state.bgBuffer;
@@ -1072,17 +1072,17 @@
           const sRel = Math.max(0, vStart - offsetSec);
           const eRel = Math.max(sRel, vEnd - offsetSec);
           if (eRel > 0 && sRel < totalDur) {
-            bgGain.gain.setValueAtTime(state.bgVol, Math.max(0, sRel - 0.35));
-            bgGain.gain.linearRampToValueAtTime(duckedVal, Math.max(0.01, sRel));
-            bgGain.gain.setValueAtTime(duckedVal, Math.max(0.01, eRel));
-            bgGain.gain.linearRampToValueAtTime(state.bgVol, eRel + 0.6);
+            bgGain.gain.setValueAtTime(state.bgVol, baseWhen + Math.max(0, sRel - 0.35));
+            bgGain.gain.linearRampToValueAtTime(duckedVal, baseWhen + Math.max(0.01, sRel));
+            bgGain.gain.setValueAtTime(duckedVal, baseWhen + Math.max(0.01, eRel));
+            bgGain.gain.linearRampToValueAtTime(state.bgVol, baseWhen + eRel + 0.6);
           }
         }
-        bgSrc.start(0, offsetSec % state.bgBuffer.duration, Math.max(0.1, totalDur - offsetSec));
+        bgSrc.start(baseWhen, offsetSec % state.bgBuffer.duration, Math.max(0.1, totalDur - offsetSec));
         if (targetCtx === audioCtx) liveNodes.push(bgSrc);
       }
 
-      scheduleVoiceTrack(targetCtx, masterGain, offsetSec, totalDur, {
+      scheduleVoiceTrack(targetCtx, masterGain, baseWhen, offsetSec, totalDur, {
         buffer: state.itzelBuffer,
         start: state.itzelStart,
         trim: state.itzelTrim,
@@ -1092,7 +1092,7 @@
         mutes: state.itzelMutes
       });
 
-      scheduleVoiceTrack(targetCtx, masterGain, offsetSec, totalDur, {
+      scheduleVoiceTrack(targetCtx, masterGain, baseWhen, offsetSec, totalDur, {
         buffer: state.julioBuffer,
         start: state.julioStart,
         trim: state.julioTrim,
@@ -1113,9 +1113,9 @@
           cSrc.buffer = c.buffer;
           cSrc.connect(cueGain);
           if (offsetSec <= c.start) {
-            cSrc.start(c.start - offsetSec);
+            cSrc.start(baseWhen + (c.start - offsetSec));
           } else {
-            cSrc.start(0, offsetSec - c.start);
+            cSrc.start(baseWhen, offsetSec - c.start);
           }
           if (targetCtx === audioCtx) liveNodes.push(cSrc);
         }
@@ -1134,16 +1134,17 @@
       document.getElementById('statusBadge').textContent = 'Reproducción detenida';
     }
 
-    function startPlayback() {
+    async function startPlayback() {
       stopPlayback(false);
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
       const totalDur = getTotalDuration();
       if (state.playOffset >= totalDur) state.playOffset = 0;
 
+      const baseWhen = audioCtx.currentTime;
       state.isPlaying = true;
-      state.playStartCtxTime = audioCtx.currentTime;
+      state.playStartCtxTime = baseWhen;
       const startOffset = state.playOffset;
-      scheduleMix(audioCtx, startOffset);
+      scheduleMix(audioCtx, startOffset, baseWhen);
       document.getElementById('statusBadge').textContent = 'Reproduciendo mezcla...';
 
       const tick = () => {
@@ -1210,7 +1211,7 @@
       const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDur * sampleRate), sampleRate);
       document.getElementById('statusBadge').textContent = 'Exportando mezcla en .WAV...';
 
-      scheduleMix(offlineCtx, 0);
+      scheduleMix(offlineCtx, 0, 0);
       const rendered = await offlineCtx.startRendering();
       const blob = audioBufferToWavBlob(rendered);
       const url = URL.createObjectURL(blob);
